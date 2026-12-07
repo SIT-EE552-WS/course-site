@@ -30,10 +30,15 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby-version }}
           bundler-cache: true # runs 'bundle install' and caches installed gems automatically
-      - name: Run tests
-        run: bundle exec jekyll build || true
-      - run: sudo apt-get install -y rclone
-      - run: |
+      - name: Build
+        run: bundle exec jekyll build
+      # Deploy only pushes to main (the push trigger's branch), never pull requests.
+      - name: Install rclone
+        if: github.event_name == 'push'
+        run: sudo apt-get install -y rclone
+      - name: Deploy
+        if: github.event_name == 'push'
+        run: |
           install -m 600 /dev/null "$RUNNER_TEMP/key"
           printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
           printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
@@ -43,7 +48,7 @@ jobs:
           KNOWN_HOSTS: ${{ vars.KNOWN_HOSTS }}
           RCLONE_CONFIG_SITE_TYPE: sftp
           RCLONE_CONFIG_SITE_HOST: 157.245.92.56
-          RCLONE_CONFIG_SITE_USER: deploy-user-for-this-site
+          RCLONE_CONFIG_SITE_USER: deploy-ee552
           RCLONE_CONFIG_SITE_KEY_FILE: ${{ runner.temp }}/key
           RCLONE_CONFIG_SITE_KNOWN_HOSTS_FILE: ${{ runner.temp }}/known_hosts
           RCLONE_CONFIG_SITE_SHELL_TYPE: none
