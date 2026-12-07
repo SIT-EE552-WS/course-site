@@ -39,7 +39,7 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
           rclone sync _site/ site:/public --verbose
         env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.KNOWN_HOSTS }}
           RCLONE_CONFIG_SITE_TYPE: sftp
           RCLONE_CONFIG_SITE_HOST: 157.245.92.56
