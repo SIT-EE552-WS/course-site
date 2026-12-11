@@ -37,7 +37,7 @@ jobs:
         if: github.event_name == 'push'
         run: sudo apt-get install -y rclone
       - name: Deploy
-        uses: aelfric/rclone-deploy@1.0.0
+        uses: aelfric/rclone-deploy@v1.0.0
         if: github.event_name == 'push'
         with:
           source: "_site"
