@@ -37,18 +37,9 @@ jobs:
         if: github.event_name == 'push'
         run: sudo apt-get install -y rclone
       - name: Deploy
+        uses: aelfric/rclone-deploy@main
         if: github.event_name == 'push'
-        run: |
-          install -m 600 /dev/null "$RUNNER_TEMP/key"
-          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
-          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
-          rclone sync _site/ site:/public --verbose
-        env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ vars.KNOWN_HOSTS }}
-          RCLONE_CONFIG_SITE_TYPE: sftp
-          RCLONE_CONFIG_SITE_HOST: 157.245.92.56
-          RCLONE_CONFIG_SITE_USER: deploy-ee552
-          RCLONE_CONFIG_SITE_KEY_FILE: ${{ runner.temp }}/key
-          RCLONE_CONFIG_SITE_KNOWN_HOSTS_FILE: ${{ runner.temp }}/known_hosts
-          RCLONE_CONFIG_SITE_SHELL_TYPE: none
+        with:
+          source: "_site"
+          user: deploy-ee552
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
